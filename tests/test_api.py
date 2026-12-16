@@ -70,6 +70,8 @@ def test_delete_product(client):
 
     response = client.get("/inventory/4")
     assert response.status_code == 404
+
+
 def test_add_product_missing_fields(client):
     product = {
         "name": "Yoghurt",
@@ -89,3 +91,18 @@ def test_update_missing_product(client):
     )
 
     assert response.status_code == 404
+
+
+def test_search_inventory_by_name(client):
+    response = client.get("/inventory/search?name=milk")
+
+    assert response.status_code == 200
+    assert len(response.json) > 0
+    assert response.json[0]["name"] == "Organic Milk"
+
+
+def test_search_inventory_without_name(client):
+    response = client.get("/inventory/search")
+
+    assert response.status_code == 400
+    assert response.json["error"] == "Search name is required"
