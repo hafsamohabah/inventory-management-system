@@ -21,6 +21,22 @@ def get_item(item_id):
     return jsonify({"error": "Product not found"}), 404
 
 
+# GET: Search inventory by product name
+@app.route('/inventory/search', methods=['GET'])
+def search_inventory():
+    name = request.args.get('name', '').strip()
+
+    if not name:
+        return jsonify({"error": "Search name is required"}), 400
+
+    results = [
+        item for item in inventory
+        if name.lower() in item['name'].lower()
+    ]
+
+    return jsonify(results), 200
+
+
 # POST: Add a new inventory item
 @app.route('/inventory', methods=['POST'])
 def add_item():
